@@ -2,24 +2,27 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class ApiService {
-  // For PC testing:
- final String baseUrl = "http://localhost:5000";
+  /// Backend server address. Change it here, or at build/run time with
+  /// `flutter run --dart-define=API_BASE_URL=http://YOUR-IP:5000`.
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'http://192.168.254.136:5000',
+  );
 
-  // For Android Emulator:
-  // static const String baseUrl = "http://10.0.2.2:5000/api";
+  static const Map<String, String> _jsonHeaders = {
+    'Content-Type': 'application/json',
+  };
 
   /* ------------------------------------------------------------
    * LOGGING ROUTES
    * ------------------------------------------------------------ */
 
-  /// POST /api/logging/login
+  /// POST /api/logging
   static Future<Map<String, dynamic>> login(String email) async {
-    final url = Uri.parse("http://localhost:5000/api/logging");
-
     final response = await http.post(
-      url,
-      headers: {"Content-Type": "application/json"},
-      body: jsonEncode({"email": email}),
+      Uri.parse('$baseUrl/api/logging'),
+      headers: _jsonHeaders,
+      body: jsonEncode({'email': email}),
     );
 
     return jsonDecode(response.body);
@@ -29,28 +32,29 @@ class ApiService {
    * INQUIRY ROUTES
    * ------------------------------------------------------------ */
 
-  /// POST /api/inquiries/process
+  /// POST /api/inquiries
   static Future<Map<String, dynamic>> sendInquiry(
-      String email, String inquiryText) async {
-    final url = Uri.parse("http://localhost:5000/api/inquiries");
-
+    String email,
+    String inquiryText,
+  ) async {
     final response = await http.post(
-      url,
-      headers: {"Content-Type": "application/json"},
+      Uri.parse('$baseUrl/api/inquiries'),
+      headers: _jsonHeaders,
       body: jsonEncode({
-        "email": email,
-        "inquiryText": inquiryText,
+        'email': email,
+        'inquiryText': inquiryText,
       }),
     );
 
     return jsonDecode(response.body);
   }
 
-  /// GET /api/inquiries/history/:email
+  /// GET /api/inquiries/:email
   static Future<Map<String, dynamic>> getInquiryHistory(String email) async {
-    final url = Uri.parse("http://localhost:5000/api/inquiries");
+    final response = await http.get(
+      Uri.parse('$baseUrl/api/inquiries/${Uri.encodeComponent(email)}'),
+    );
 
-    final response = await http.get(url);
     return jsonDecode(response.body);
   }
 
@@ -60,9 +64,7 @@ class ApiService {
 
   /// GET /api/departments
   static Future<Map<String, dynamic>> getDepartments() async {
-    final url = Uri.parse("http://localhost:5000/api/departments");
-
-    final response = await http.get(url);
+    final response = await http.get(Uri.parse('$baseUrl/api/departments'));
     return jsonDecode(response.body);
   }
 
@@ -72,9 +74,7 @@ class ApiService {
 
   /// GET /api/knowledgebase
   static Future<Map<String, dynamic>> getKnowledgeBase() async {
-    final url = Uri.parse("http://localhost:5000/api/knowledgeBase");
-
-    final response = await http.get(url);
+    final response = await http.get(Uri.parse('$baseUrl/api/knowledgebase'));
     return jsonDecode(response.body);
   }
 
@@ -84,28 +84,22 @@ class ApiService {
 
   /// POST /api/feedback
   static Future<Map<String, dynamic>> submitFeedback(
-      String email, String inquiryId, int rating, String comment) async {
-    final url = Uri.parse("http://localhost:5000/api/feedback");
-
+    String email,
+    String inquiryId,
+    int rating,
+    String comment,
+  ) async {
     final response = await http.post(
-      url,
-      headers: {"Content-Type": "application/json"},
+      Uri.parse('$baseUrl/api/feedback'),
+      headers: _jsonHeaders,
       body: jsonEncode({
-        "email": email,
-        "inquiryId": inquiryId,
-        "rating": rating,
-        "comment": comment,
+        'email': email,
+        'inquiryId': inquiryId,
+        'rating': rating,
+        'comment': comment,
       }),
     );
 
-    return jsonDecode(response.body);
-  }
-
-  /// GET /api/feedback
-  static Future<Map<String, dynamic>> getAllFeedback() async {
-    final url = Uri.parse("http://localhost:5000/api/feedback");
-
-    final response = await http.get(url);
     return jsonDecode(response.body);
   }
 }

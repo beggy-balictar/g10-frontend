@@ -1,7 +1,7 @@
+import 'package:ai_assistant_frontend/services/api_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'dart:convert';
-import 'package:http/http.dart' as http;
+import 'assistant.dart';
 
 class _TopNav extends StatefulWidget {
   const _TopNav();
@@ -33,7 +33,7 @@ class _TopNavState extends State<_TopNav> with SingleTickerProviderStateMixin {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Image.asset(
-                  'images/logo-header.png',
+                  'assets/images/logo-header.png',
                   height: isMobile ? 45 : 50,
                 ).animate().fadeIn(duration: 400.ms).moveY(begin: -8, end: 0, curve: Curves.easeOut),
 
@@ -203,55 +203,61 @@ class _LoginPageState extends State<LoginPage> {
   bool _isLoading = false;
 
   @override
-  void _submit() async {
-  if (!_formKey.currentState!.validate()) return;
+  void dispose() {
+    _emailController.dispose();
+    super.dispose();
+  }
 
-  final email = _emailController.text.trim();
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
 
-  setState(() {
-    _isLoading = true;
-    _message = null;
-    _isError = false;
-  });
+    final email = _emailController.text.trim();
 
-  try {
-    // 👉 Add your backend API URL here when ready
-    final uri = Uri.parse("http://localhost:5000/api/logging");
+    setState(() {
+      _isLoading = true;
+      _isError = false;
+      _message = null;
+    });
 
-    final response = await http.post(
-      uri,
-      headers: {"Content-Type": "application/json"},
-      body: jsonEncode({"email": email}),
-    );
+    try {
+      final response = await ApiService.login(email);
+      if (!mounted) return;
 
-    final data = jsonDecode(response.body);
+      final data = response["data"];
+      final userEmail = data is Map ? data["email"] as String? : null;
 
-    if (response.statusCode == 200 && data["success"] == true) {
-      setState(() {
-        _isError = false;
-        _message = "Login success! Redirecting...";
-      });
+      if (response["success"] == true && userEmail != null) {
+        setState(() {
+          _message = "Login successful! Redirecting...";
+        });
 
-      // TODO: ENABLE ROUTE WHEN BACKEND IS READY TO RETURN TOKEN/STUDENT DATA
-      // Navigator.pushReplacementNamed(context, '/student-dashboard');
+        // Go to the assistant page with the email the backend confirmed
+        Future.delayed(const Duration(milliseconds: 800), () {
+          if (!mounted) return;
 
-    } else {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => AssistantPage(userEmail: userEmail),
+            ),
+          );
+        });
+      } else {
+        setState(() {
+          _isError = true;
+          _message = response["message"] ?? "Login failed.";
+        });
+      }
+    } catch (e) {
+      if (!mounted) return;
       setState(() {
         _isError = true;
-        _message = data["message"] ?? "Login failed. Please try again.";
+        _message = "Cannot connect to backend.";
       });
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
-  } catch (e) {
-    // 👉 Shows message only — NO success, NO redirect
-    setState(() {
-      _isError = true;
-      _message = "Cannot connect to backend server.";
-    });
-  } finally {
-    setState(() => _isLoading = false);
   }
-}
-
 
   @override
   Widget build(BuildContext context) {
@@ -279,7 +285,7 @@ class _LoginPageState extends State<LoginPage> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Image.asset('images/Logo_white.png', height: 72)
+                        Image.asset('assets/images/Logo_white.png', height: 72)
                             .animate()
                             .fadeIn(duration: 500.ms)
                             .moveY(begin: -20, end: 0, curve: Curves.easeOut),

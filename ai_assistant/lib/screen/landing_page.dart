@@ -109,7 +109,7 @@ class _TopNavState extends State<_TopNav> with SingleTickerProviderStateMixin {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Image.asset(
-                  'images/logo-header.png',
+                  'assets/images/logo-header.png',
                   height: isMobile ? 45 : 50,
                 ).animate().fadeIn(duration: 400.ms).moveY(begin: -8, end: 0, curve: Curves.easeOut),
 

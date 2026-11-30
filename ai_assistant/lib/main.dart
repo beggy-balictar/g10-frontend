@@ -55,7 +55,7 @@ class SdcaAiAssistantApp extends StatelessWidget {
           elevation: 0,
         ).merge(
           ButtonStyle(
-            overlayColor: MaterialStateProperty.all(primaryRed.withAlpha(38)),
+            overlayColor: WidgetStateProperty.all(primaryRed.withAlpha(38)),
           ),
         ),
       ),

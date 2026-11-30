@@ -66,12 +66,9 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-
-  # To add assets to your application, add an assets section, like this:
-assets: 
-  - images/Logo_white.png 
-  - images/logo-header.png 
-  - images/sdca_logo_original.png
+  # Images used by the app (logos). Must be indented under "flutter:" to be bundled.
+  assets:
+    - assets/images/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
