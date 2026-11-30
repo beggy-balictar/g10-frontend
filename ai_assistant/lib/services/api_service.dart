@@ -2,11 +2,12 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class ApiService {
-  /// Backend server address. Change it here, or at build/run time with
-  /// `flutter run --dart-define=API_BASE_URL=http://YOUR-IP:5000`.
+  /// Backend server address. Defaults to the backend running on this computer.
+  /// To use the app from another device (e.g. a phone on the same Wi-Fi), run with
+  /// `flutter run --dart-define=API_BASE_URL=http://YOUR-COMPUTER-IP:5000`.
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://192.168.254.136:5000',
+    defaultValue: 'http://localhost:5000',
   );
 
   static const Map<String, String> _jsonHeaders = {

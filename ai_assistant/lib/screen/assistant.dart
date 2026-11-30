@@ -189,37 +189,57 @@ class _AssistantPageState extends State<AssistantPage> {
   final _controller = TextEditingController();
   final _scroll = ScrollController();
 
-  /// RESPONSES MAP (your original quick-reply map)
+  /// Quick-reply actions that open a web page instead of showing an answer.
+  static const Map<String, String> _links = {
+    'home': 'https://stdominiccollege.edu.ph/',
+    'social': 'https://www.facebook.com/stdominiccollege',
+    'apply/online': 'https://www.stdominiccollege.edu.ph/DOSE/',
+    'requirements/official': 'https://stdominiccollege.edu.ph/Admissions/Admission_Requirements_and_Procedure',
+    'scholarship/details': 'https://stdominiccollege.edu.ph/Admissions/Scholarship_Programs',
+  };
+
+  /// Built-in answers for the quick-reply buttons.
+  /// Sources: stdominiccollege.edu.ph (admissions and scholarship pages) and the
+  /// St. Dominic College of Asia Wikipedia article. The school should confirm
+  /// requirements, discounts and contact details each school year.
   late final Map<String, _AssistantResponse> _responses = <String, _AssistantResponse>{
     'apply': _AssistantResponse(
-      reply: 'To apply to SDCA: \n\n1.) Fill out the online application form, \n\n2.) Submit your PSA birth certificate and report card, \n\n3.) Pay the ₱500 application fee, \n\n4.) Wait for the confirmation email within 3-5 business days.',
+      reply: 'How to apply to SDCA:\n\n1. Fill out the application form at the Admissions Office, or apply online.\n2. Submit the admission requirements for your applicant type.\n3. Attend the admission interview.\n4. Get advised and have your tuition and fees assessed.\n5. Pay the assessed amount. You are officially enrolled once you receive your Official Tuition Receipt.',
       buttons: const [
-        _QuickButton(label: 'Apply Now', icon: Icons.rocket_launch, action: 'apply'),
-        _QuickButton(label: 'Admission Checklist', icon: Icons.checklist, action: 'apply/checklist'),
-        _QuickButton(label: 'Contact Admissions', icon: Icons.support_agent, action: 'contact/admissions'),
+        _QuickButton(label: 'Apply Online', icon: Icons.rocket_launch, action: 'apply/online'),
+        _QuickButton(label: 'Admission Requirements', icon: Icons.checklist, action: 'requirements'),
+        _QuickButton(label: 'Contact Admissions', icon: Icons.support_agent, action: 'contact'),
       ],
-      followUp: 'Would you like to see the complete admission requirements?',
+      followUp: 'Would you like to see the admission requirements?',
+    ),
+    'requirements': _AssistantResponse(
+      reply: 'Admission requirements depend on your level:\n\n🏫 Preschool to Senior High\n• PSA birth certificate (original and photocopy)\n• Report card (SF9), if applicable\n• Certificate of Good Moral Character\n• Three 2x2 ID photos (white background)\n• Two brown envelopes\n• ESC certificate (Grades 8–10)\n\n🔁 Transferees\n• Original Transcript of Records\n• Certificate of Good Moral Character\n• Honorable Dismissal / transfer credentials\n\n🌏 Foreign students\n• High school card or equivalent, birth certificate, ACR, and police clearance from their country\n\n🎓 College freshmen: see the official requirements page.',
+      buttons: const [
+        _QuickButton(label: 'Full Requirements', icon: Icons.open_in_new, action: 'requirements/official'),
+        _QuickButton(label: 'Apply Online', icon: Icons.rocket_launch, action: 'apply/online'),
+        _QuickButton(label: 'Contact Admissions', icon: Icons.support_agent, action: 'contact'),
+      ],
+      followUp: 'Requirements can change each school year, so please confirm with the Admissions Office.',
     ),
     'programs': _AssistantResponse(
-      reply: 'SDCA offers diverse programs including: \n\n🩺 BS Nursing, \n\n💼 BS Business Administration, \n\n💻 BS Computer Science, \n\n👨‍🏫 BS Education, \n\n🏨 BS Hospitality Management, \n\nand more. Each program is designed with industry-relevant curriculum and experienced faculty.',
+      reply: 'SDCA college programs:\n\n🩺 Nursing & Allied Health: BS Nursing, BS Radiologic Technology, BS Physical Therapy\n\n🔬 Medical Laboratory Science: BS Biology, BS Pharmacy, BS Medical Laboratory Science\n\n📊 Accountancy, Sciences & Education: BS Accountancy, BS Accounting Technology, BS Psychology, Elementary Education, Secondary Education\n\n🏨 Hospitality, Tourism & Management: BS Business Administration, BS Tourism Management, BS Hospitality Management\n\n💻 Communication, Multimedia & Computer Studies: AB Communication, Bachelor of Multimedia Arts, BS Information Technology\n\nSDCA also has Graduate Studies (MA Psychology, MBA, MS Nursing), a School of Medicine, Senior High (ABM, HUMSS, STEM, TVL-HRS, TVL-ICT), Basic Education and TESDA courses.',
       buttons: const [
-        _QuickButton(label: 'View All Programs', icon: Icons.menu_book, action: 'programs'),
-        _QuickButton(label: 'Program Details', icon: Icons.description, action: 'programs/details'),
-        _QuickButton(label: 'Career Paths', icon: Icons.work, action: 'programs/careers'),
+        _QuickButton(label: 'Apply to SDCA', icon: Icons.edit, action: 'apply'),
+        _QuickButton(label: 'Scholarships', icon: Icons.workspace_premium, action: 'scholarship'),
+        _QuickButton(label: 'Ask Admissions', icon: Icons.support_agent, action: 'contact'),
       ],
-      followUp: 'Which program interests you? I can provide specific details!',
+      followUp: 'Which program interests you? You can also type your question.',
     ),
     'fees': _AssistantResponse(
-      reply: 'Tuition fees vary by program: \n\nBS Nursing ₱40,000–₱50,000/sem, \n\nBS Computer Science ₱35,000–₱45,000/sem, \n\nBS Business Administration ₱30,000–₱40,000/sem. \n\nFees include lab costs and may have payment plan options.',
+      reply: 'Tuition fees vary by program and year level, so there is no single fixed amount. For the exact amount, please ask the Admissions Office for an updated fee assessment. Current students can also check their student portal.\n\n💳 Payments are made through the Accounting Office: cash, bank deposit, online banking, and selected e-wallets (convenience fees may apply).\n\n📅 Installment plans are available. Ask the Admissions Office for schedules and terms.\n\nYou are officially enrolled once you have paid the assessed amount and received your Official Tuition Receipt.',
       buttons: const [
-        _QuickButton(label: 'View Full Fee Breakdown', icon: Icons.savings, action: 'fees'),
-        _QuickButton(label: 'Payment Schedule', icon: Icons.schedule, action: 'fees/payment'),
-        _QuickButton(label: 'Scholarships', icon: Icons.workspace_premium, action: 'scholarship'),
+        _QuickButton(label: 'Contact Admissions', icon: Icons.support_agent, action: 'contact'),
+        _QuickButton(label: 'Scholarships & Discounts', icon: Icons.workspace_premium, action: 'scholarship'),
       ],
-      followUp: 'Would you like information about scholarships and payment plans?',
+      followUp: 'Would you like to see the available scholarships and discounts?',
     ),
     'location': _AssistantResponse(
-      reply: 'St. Dominic College of Asia is located at EMILIO AGUINALDO HIGHWAY TALABA III, CITY OF BACOOR, PHILIPPINES 4102. \n\nWe\'re easily accessible via public transportation and have ample parking for students and visitors. (Use View Map for directions.)',
+      reply: 'St. Dominic College of Asia is located along Emilio Aguinaldo Highway, Talaba III, Bacoor, Cavite 4102, Philippines.\n\nTap View Map for directions.',
       buttons: const [
         _QuickButton(label: 'View Map', icon: Icons.map, action: 'location/map'),
         _QuickButton(label: 'Transportation Guide', icon: Icons.directions_bus, action: 'transport'),
@@ -228,47 +248,81 @@ class _AssistantPageState extends State<AssistantPage> {
       followUp: 'Need directions or transportation options from your area?',
     ),
     'transport': _AssistantResponse(
-      reply: '🚌 Transportation Guide\n\nFrom Dasmariñas Bayan:\n• Ride a tricycle or jeepney to Golden City Subdivision.\n• Stop at St. Dominic College of Asia.\n\nFrom Imus or Bacoor:\n• Ride a jeepney or bus going to Dasmariñas.\n• Transfer to a tricycle going to Golden City Subdivision.\n\n🚗 Private Vehicle:\n• Enter via Salawag Road and follow signs to SDCA.',
+      reply: '🚌 Getting to SDCA\n\nSDCA is along Emilio Aguinaldo Highway in Talaba III, Bacoor, Cavite.\n\nBy jeepney or bus:\n• Take a jeepney or bus that travels along Aguinaldo Highway (for example, routes between Baclaran or PITX and Imus, Dasmariñas or Tagaytay).\n• Ask the driver to drop you off at St. Dominic College of Asia in Talaba.\n\nBy car:\n• Drive along Emilio Aguinaldo Highway to Talaba III, Bacoor.\n\nTap View Map for exact directions.',
       buttons: const [
         _QuickButton(label: 'View Map', icon: Icons.map, action: 'location/map'),
         _QuickButton(label: 'Contact Us', icon: Icons.call, action: 'contact'),
       ],
-      followUp: 'Would you like help with specific directions from your area?',
+      followUp: 'Need anything else about getting to campus?',
     ),
     'enrollment': _AssistantResponse(
-      reply: 'Enrollment process: 1) Complete admission requirements and get accepted, 2) Submit enrollment forms to the Registrar, 3) Pay tuition fees at the Finance Office, 4) Receive your class schedule, 5) Attend orientation. Enrollment periods are typically 2-3 weeks before each semester.',
+      reply: 'Enrollment at SDCA:\n\n1. Complete the admission requirements and get accepted.\n2. Go through advising and the assessment of your tuition and fees.\n3. Pay the assessed amount.\n4. Keep your Official Tuition Receipt; it confirms you are officially enrolled.\n\nEnrollment dates are announced each term on the SDCA website and Facebook page.',
       buttons: const [
-        _QuickButton(label: 'Enrollment Guide', icon: Icons.menu_book, action: 'enrollment'),
-        _QuickButton(label: 'Requirements List', icon: Icons.checklist, action: 'enrollment/requirements'),
+        _QuickButton(label: 'Requirements', icon: Icons.checklist, action: 'requirements'),
         _QuickButton(label: 'Important Dates', icon: Icons.calendar_month, action: 'calendar'),
+        _QuickButton(label: 'Contact Us', icon: Icons.contact_phone, action: 'contact'),
       ],
       followUp: 'Need help with a specific enrollment step?',
     ),
     'schedule': _AssistantResponse(
-      reply: 'Class schedules are available through the Student Portal after enrollment. You can view your schedule, room assignments, instructor details, and any schedule changes online. For schedule concerns or conflicts, contact the Registrar\'s Office.',
+      reply: 'Class schedules are given after you enroll. For schedule concerns or conflicts, contact the Registrar\'s Office.',
       buttons: const [
         _QuickButton(label: 'Student Portal', icon: Icons.desktop_windows, action: 'portal'),
-        _QuickButton(label: 'Contact Registrar', icon: Icons.contact_phone, action: 'contact/registrar'),
         _QuickButton(label: 'Academic Calendar', icon: Icons.calendar_month, action: 'calendar'),
+        _QuickButton(label: 'Contact Us', icon: Icons.contact_phone, action: 'contact'),
       ],
-      followUp: 'Do you need help accessing the Student Portal?',
+      followUp: 'Anything else about your classes?',
+    ),
+    'calendar': _AssistantResponse(
+      reply: '📅 Enrollment dates and the academic calendar are announced each term on SDCA\'s official website and Facebook page.\n\nFor the current schedule, contact the Registrar\'s Office or the Admissions Office.',
+      buttons: const [
+        _QuickButton(label: 'Visit Website', icon: Icons.home, action: 'home'),
+        _QuickButton(label: 'Facebook Page', icon: Icons.share, action: 'social'),
+        _QuickButton(label: 'Contact Us', icon: Icons.call, action: 'contact'),
+      ],
+    ),
+    'portal': _AssistantResponse(
+      reply: '💻 New students can apply through SDCA\'s online application portal.\n\nFor access to your student account after you enroll, please ask the Registrar\'s Office.',
+      buttons: const [
+        _QuickButton(label: 'Online Application', icon: Icons.open_in_new, action: 'apply/online'),
+        _QuickButton(label: 'Contact Us', icon: Icons.call, action: 'contact'),
+      ],
     ),
     'contact': _AssistantResponse(
       reply: '📞 Contact Information\n\nBasic Education\n📱 +63 998 551 7972\n✉️ bedadmission@sdca.edu.ph\n\nHigher Education\n📱 +63 998 551 8001\n✉️ hedadmission@sdca.edu.ph\n\nSchool of Medicine\n📱 +63 998 551 8021\n✉️ som_admission@sdca.edu.ph\n\n🕐 Office Hours\nMon–Fri: 8:00 AM – 5:00 PM\nSat: 8:00 AM – 12:00 PM\n\n🏫 Visit the Admin Building for in-person assistance.',
       buttons: const [
         _QuickButton(label: 'Send Message', icon: Icons.mail_outline, action: 'message'),
-        _QuickButton(label: 'Social Media', icon: Icons.share, action: 'social'),
+        _QuickButton(label: 'Facebook Page', icon: Icons.share, action: 'social'),
+        _QuickButton(label: 'Website', icon: Icons.home, action: 'home'),
       ],
       followUp: 'Which office would you like to contact?',
     ),
-    'scholarship': _AssistantResponse(
-      reply: 'SDCA offers various scholarships: Academic Excellence (based on grades), Athletic Scholarships, Financial Assistance, Employee Dependents, and External Scholarships. Requirements vary by scholarship type. Applications are typically reviewed each semester.',
+    'message': _AssistantResponse(
+      reply: '✉️ Email the admissions office for your level:\n\n• Basic Education: bedadmission@sdca.edu.ph\n• Higher Education: hedadmission@sdca.edu.ph\n• School of Medicine: som_admission@sdca.edu.ph\n\nYou can also message SDCA on Facebook.',
       buttons: const [
-        _QuickButton(label: 'Scholarship Programs', icon: Icons.workspace_premium, action: 'scholarship'),
-        _QuickButton(label: 'Application Form', icon: Icons.assignment, action: 'scholarship/apply'),
-        _QuickButton(label: 'Contact Financial Aid', icon: Icons.support_agent, action: 'contact/financial-aid'),
+        _QuickButton(label: 'Facebook Page', icon: Icons.share, action: 'social'),
+        _QuickButton(label: 'Contact Numbers', icon: Icons.call, action: 'contact'),
       ],
-      followUp: 'Which scholarship program would you like to know more about?',
+    ),
+    'scholarship': _AssistantResponse(
+      reply: 'SDCA scholarships and discounts include:\n\n🎓 Discounts for students who graduated with honors\n🏆 Academic/entrance scholarships for top achievers\n👪 One-time 10% tuition discount for immediate family of government employees\n✈️ Discounts for qualified dependents of OFWs and frontliners\n📚 "Guro mo, Sagot ko" scholarship\n🤝 Alumni and partner discounts\n🏅 Student-athlete scholarships, and discounts for student publication editors and selected student officers\n\nEligibility and amounts can change each school year.',
+      buttons: const [
+        _QuickButton(label: 'Scholarship Details', icon: Icons.open_in_new, action: 'scholarship/details'),
+        _QuickButton(label: 'Contact Admissions', icon: Icons.support_agent, action: 'contact'),
+      ],
+      followUp: 'Ask the Department of Student Affairs and Services (DSAS) or the Admissions Office which ones you qualify for.',
+    ),
+    'faq': _AssistantResponse(
+      reply: 'Frequently asked questions. Tap one, or type your own question:',
+      buttons: const [
+        _QuickButton(label: 'How to Apply', icon: Icons.edit, action: 'apply'),
+        _QuickButton(label: 'Requirements', icon: Icons.checklist, action: 'requirements'),
+        _QuickButton(label: 'Programs', icon: Icons.menu_book, action: 'programs'),
+        _QuickButton(label: 'Tuition & Fees', icon: Icons.payments, action: 'fees'),
+        _QuickButton(label: 'Scholarships', icon: Icons.workspace_premium, action: 'scholarship'),
+        _QuickButton(label: 'Location', icon: Icons.place, action: 'location'),
+        _QuickButton(label: 'Contact', icon: Icons.call, action: 'contact'),
+      ],
     ),
     'default': _AssistantResponse(
       reply: "I'm here to help with admissions, enrollment, tuition, schedules, programs, and campus services. Could you please clarify your question? You can ask about applications, view programs, check fees, or get contact information.",
@@ -451,6 +505,8 @@ class _AssistantPageState extends State<AssistantPage> {
             responseKey = 'location';
           } else if (msg.contains('transport') || msg.contains('transportation') || msg.contains('directions')) {
             responseKey = 'transport';
+          } else if (msg.contains('requirement') || msg.contains('document')) {
+            responseKey = 'requirements';
           } else if (msg.contains('apply') || msg.contains('application') || msg.contains('admission')) {
             responseKey = 'apply';
           } else if (msg.contains('program') || msg.contains('course') || msg.contains('degree')) {
@@ -463,7 +519,7 @@ class _AssistantPageState extends State<AssistantPage> {
             responseKey = 'schedule';
           } else if (msg.contains('contact') || msg.contains('phone') || msg.contains('email')) {
             responseKey = 'contact';
-          } else if (msg.contains('scholarship') || msg.contains('financial aid')) {
+          } else if (msg.contains('scholarship') || msg.contains('discount') || msg.contains('financial aid')) {
             responseKey = 'scholarship';
           } else if (msg.contains('map') || msg.contains('view map')) {
             _messages.add(const _ChatMessage(fromUser: false, text: 'Campus Map', webViewType: 'map'));
@@ -503,9 +559,17 @@ class _AssistantPageState extends State<AssistantPage> {
   void _handleQuickAction(String action) {
     final normalized = action.trim().toLowerCase();
 
-    // Handle external URL navigation
-    if (normalized == 'home' && kIsWeb) {
-      web.window.open('https://stdominiccollege.edu.ph/', '_blank');
+    // Buttons that open a web page
+    final link = _links[normalized];
+    if (link != null) {
+      if (kIsWeb) {
+        web.window.open(link, '_blank');
+      } else {
+        setState(() {
+          _messages.add(_ChatMessage(fromUser: false, text: 'Open this link in your browser:\n$link'));
+        });
+        _scrollToBottom();
+      }
       return;
     }
 
